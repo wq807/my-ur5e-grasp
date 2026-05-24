@@ -15,16 +15,30 @@ def generate_launch_description():
         moveit_config_dict["trajectory_execution"]["allowed_execution_duration_scaling"] = 5.0
         moveit_config_dict["trajectory_execution"]["allowed_goal_duration_margin"] = 5.0
 
-    # 3. 🌟 TF 桥梁：必须发布相机相对于基座的坐标转换
-    # 参数对应 SDF 中的: 1.2 0.0 1.8 (x y z) 0 1.0 3.1415926 (r p y)
-    # 确保此坐标与你的 pick_place_world.sdf 里的 camera pose 一致
-    tf_publisher = Node(
+    # 3. 🌟 TF 桥梁：拆分为物理外壳坐标与光学坐标，完美补全光学翻转
+    # 3. 🌟 TF 桥梁：拆分为物理外壳坐标与光学坐标，完美补全光学翻转
+    camera_base_tf = Node(
         package="tf2_ros",
         executable="static_transform_publisher",
-        name="camera_tf_publisher",
+        name="camera_base_tf",
+        # 强制使用命名参数，修正 Z=1.0 高度差，彻底杜绝欧拉角乱序！
         arguments=[
-            "1.2", "0.0", "1.8", "0", "1.0", "3.1415926", 
-            "base_link", "camera_link_optical"
+            "--x", "1.2", "--y", "0.0", "--z", "1.0", 
+            "--roll", "0.0", "--pitch", "1.0", "--yaw", "3.1415926",
+            "--frame-id", "base_link", "--child-frame-id", "camera_link"
+        ],
+        parameters=[{"use_sim_time": True}]
+    )
+
+    camera_optical_tf = Node(
+        package="tf2_ros",
+        executable="static_transform_publisher",
+        name="camera_optical_tf",
+        # 光学翻转
+        arguments=[
+            "--x", "0.0", "--y", "0.0", "--z", "0.0", 
+            "--roll", "-1.5708", "--pitch", "0.0", "--yaw", "-1.5708",
+            "--frame-id", "camera_link", "--child-frame-id", "camera_link_optical"
         ],
         parameters=[{"use_sim_time": True}]
     )
@@ -73,4 +87,11 @@ def generate_launch_description():
         ],
     )
     
-    return LaunchDescription([tf_publisher, move_group_node, rviz_node, pick_and_place_node])
+    # 7. 确保所有节点变量在上方全部定义完成后，再统一放入 LaunchDescription 返回
+    return LaunchDescription([
+        camera_base_tf, 
+        camera_optical_tf, 
+        move_group_node, 
+        rviz_node, 
+        pick_and_place_node
+    ])
