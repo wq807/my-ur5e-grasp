@@ -1,0 +1,67 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    joint_trajectory_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    gripper_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+joint_trajectory_controller:
+  ros__parameters:
+    joints:
+      - shoulder_pan_joint
+      - shoulder_lift_joint
+      - elbow_joint
+      - wrist_1_joint
+      - wrist_2_joint
+      - wrist_3_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    # 放宽到达目标的微小允许误差，防止控制器死等
+    constraints:
+      goal_time: 0.0
+      stopped_velocity_tolerance: 0.1
+      shoulder_pan_joint: { goal: 0.05 }
+      shoulder_lift_joint: { goal: 0.05 }
+      elbow_joint: { goal: 0.05 }
+      wrist_1_joint: { goal: 0.05 }
+      wrist_2_joint: { goal: 0.05 }
+      wrist_3_joint: { goal: 0.05 }
+
+gripper_controller:
+  ros__parameters:
+    joints:
+      - robotiq_85_left_knuckle_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+
+# 🌟 核心修复 1：为 Gazebo 仿真引擎注入极强的虚拟电机刚性，让机械臂坚挺起来！
+gz_ros2_control:
+  ros__parameters:
+    gains:
+      shoulder_pan_joint: {p: 10000.0, i: 0.0, d: 100.0}
+      shoulder_lift_joint: {p: 10000.0, i: 0.0, d: 100.0}
+      elbow_joint: {p: 10000.0, i: 0.0, d: 100.0}
+      wrist_1_joint: {p: 1000.0, i: 0.0, d: 10.0}
+      wrist_2_joint: {p: 1000.0, i: 0.0, d: 10.0}
+      wrist_3_joint: {p: 1000.0, i: 0.0, d: 10.0}
+      robotiq_85_left_knuckle_joint: {p: 1000.0, i: 0.0, d: 10.0}
+
+ign_ros2_control:
+  ros__parameters:
+    gains:
+      shoulder_pan_joint: {p: 10000.0, i: 0.0, d: 100.0}
+      shoulder_lift_joint: {p: 10000.0, i: 0.0, d: 100.0}
+      elbow_joint: {p: 10000.0, i: 0.0, d: 100.0}
+      wrist_1_joint: {p: 1000.0, i: 0.0, d: 10.0}
+      wrist_2_joint: {p: 1000.0, i: 0.0, d: 10.0}
+      wrist_3_joint: {p: 1000.0, i: 0.0, d: 10.0}
+      robotiq_85_left_knuckle_joint: {p: 1000.0, i: 0.0, d: 10.0}

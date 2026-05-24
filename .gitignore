@@ -1,0 +1,19 @@
+# ROS2 工作空间专用忽略规则
+build/
+install/
+log/
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+.env
+*.log
+*.swp
+*.swo
+.vscode/
+.idea/
+.DS_Store
